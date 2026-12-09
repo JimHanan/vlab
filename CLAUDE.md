@@ -71,33 +71,26 @@ the `VS_VERSION_INFO` block of `Lstudio/Lstudio.rc` (four occurrences).
 
 ## File-format traps (from the model work)
 
-- **Two incompatible `.pnl` formats.** L-studio's starts with a bare
-  `pver 1 1` line. vlab's has `panel name:`/`background:`/`size:`, which
-  L-studio rejects at line 0. The VLABToolsManual documents only vlab's
-  format; when real files and the manual disagree, trust the real files.
-- **`associate:`** in an L-studio panel is not a bare filename. Learn the
-  real form by setting it in L-studio's panel editor and reading the file it
-  writes. The workshop models use `associate: File parameters.vset`.
-- **L-studio's lpfg does not read `.vset` files.** The workshop models get
-  their parameters through `vsetread.h` (`valInit("parameters.vset")` in
-  `Start`) instead.
-- **Never name a second `.l` file in a package.** L-studio identifies
-  components by extension, so a panel called `panel.l` is read as another
-  L-system. The workshop uses `panel.vpanel`.
-- **`font:` means different formats on Windows (quoted) and Mac (X11).**
-  Write `winfont:`, which both read.
+L-studio's panel format, `associate: File ...`, the missing `.vset` support,
+the second-`.l` trap and `winfont:` are all in `model-library`'s
+`docs/lstudio-quirks.md` (Q10, Q15, Q17), the one list of L-studio quirks.
+Add new findings there, not here.
 
 ## Working across the two machines
 
-- **One branch, one owner.** The session that creates a branch on the fork
-  is the only one that pushes to it. Changes land on `fork/main` by PR.
-- **Fetch before starting** (`git fetch fork --prune`). The Mac session
-  pushes vlab fixes there too (font, line-style and Qt 6 work).
-- **Say which platform each result came from**: "seen in L-studio on
-  Windows", "lpfg on macOS". A pass on the Mac says nothing about L-studio,
-  and the reverse holds too.
+The two-session rules are in `~/.claude/CLAUDE.md` (Mac) or
+`%USERPROFILE%\.claude\CLAUDE.md` (Windows): start with `handoffs`, one
+branch one owner, say which platform a result came from, comment prefixes,
+`Side:` trailers. If that file is missing, stop and tell Jim. Particular to
+this repo:
+
+- **The fork's remote has a different name on each machine.** On the Mac,
+  `fork` is `JimHanan/vlab` and `origin` is upstream `AlgorithmicBotany/vlab`.
+  On Windows (`Documents\vlab`), `origin` is the fork and `upstream` is
+  upstream. Fetch and push the fork.
+- **Changes land on the fork's `main` by PR.**
+- **The fork has issues turned off**, so handoffs about this repo are filed in
+  `model-library`.
 - **Don't commit build output.** That means `Distribution/vlab-*` folders
   and `.dmg`s, and `Release/`/`Debug/` trees. Add each file by name; never
   `git add -A`.
-- **Both sessions post as Jim's GitHub account**, so start every PR or issue
-  comment with "Windows session:" or "Mac session:".
