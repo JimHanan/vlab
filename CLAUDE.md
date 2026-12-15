@@ -57,6 +57,26 @@ templates (`.lpfg`, `.cpfg`, `.vv`, `.custom`) that new objects start from.
 `Lstudio/Format description.pdf` and `Internal documentation.doc` describe
 the file formats and internals.
 
+What the Windows session found building on 2026-12-15 (model-library#13):
+
+- **Build through the solution, not `Lstudio.vcxproj` alone.** In
+  Release | Win32 the solution maps `version`, `splash` and `splash-image`
+  to their Debug configs, and `splash-image` copies `..\version\Debug\version.exe`.
+  Building `Lstudio.vcxproj` on its own fails with MSB8013; building
+  `/t:splash-image /t:Lstudio` through `Distribution.sln` works.
+- **Without the v143 toolset**, VS Build Tools 2026 (MSVC 14.50) builds it
+  with `/p:PlatformToolset=v145` on the msbuild command line, with no
+  project file changed. Without winflexbison, `cpfg` and `l2c` fail, but
+  `Lstudio` still builds.
+- **In a Claude shell**, `splash-image` fails with 9009 ("'splash.exe' is not
+  recognized") because the shell sets `NoDefaultCurrentDirectoryInExePath=1`.
+  Clear it for the build. A normal VS session isn't affected.
+- **Every build rewrites tracked files**: `lstudio-splash/dino256.bmp`
+  (redrawn from `version.exe`), `splash.exe` and `version.exe`. Commit
+  `dino256.bmp` only when the version changes, and restore the two `.exe`s.
+- **The resource editor needs the VS C++ IDE** (`VC.CoreIde`), which Build
+  Tools doesn't include.
+
 ### Packaging
 
 `Distribution\makedistr-win.bat` assembles `L-studio-<ver>-<build>` and its
@@ -66,8 +86,19 @@ with MinGW instead of Visual Studio.
 
 ### Version numbers
 
-They live in two places, kept in step by hand: `libs/misc/version.cpp` and
-the `VS_VERSION_INFO` block of `Lstudio/Lstudio.rc` (four occurrences).
+Until AlgorithmicBotany/vlab#29 is merged they live in two places that
+nobody keeps in step: `libs/misc/version.cpp`, and the `VS_VERSION_INFO`
+block of `Lstudio/Lstudio.rc`, which has said 4.2.13.1180 since 4.2. That
+block is what Explorer shows under `Lstudio.exe` Properties > Details. Jim
+reports from Windows that the released L-studio 4.4.1 has a splash reading
+4.4.1 and Properties reading 4.2.13.1180.
+
+After #29 there is one place, `libs/misc/version_numbers.h` (plain
+`#define`s). `version.cpp` and `Lstudio/version.rc2`, the version resource
+moved out of `Lstudio.rc`, both read it. The splash image
+`lstudio-splash/dino256.bmp` is drawn from `version.exe` during each
+Windows build, so the copy in the repo is only as recent as the last
+Windows build that committed it.
 
 ## File-format traps (from the model work)
 
